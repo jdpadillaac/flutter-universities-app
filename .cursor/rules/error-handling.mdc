@@ -1,5 +1,5 @@
 ---
-description: Errores con Result de oxidized y un solo try/catch
+description: Errores con Result de oxidized, switch y try/catch acotados
 alwaysApply: true
 ---
 
@@ -10,8 +10,8 @@ Los errores van en `Result` de oxidized 6.2.0. La base es `Failure` en `lib/core
 - `DataFailure` en `lib/core/error/data_failure.dart`: red y parseo (`NetworkRequestFailure`, `EmptyResponseFailure`, `InvalidJsonFailure`, `UnexpectedJsonShapeFailure`). Lo devuelven `ApiClient`, el parser y el data source remoto.
 - `DomainFailure` en `features/universities/domain/failures/domain_failure.dart`: reglas de negocio y errores traducidos desde data. Opcionalmente guardan el `DataFailure` original en `cause`. Lo devuelven repositorios (contrato de dominio), casos de uso y lo consumen blocs y `FailureMessageResolver`. Presentación no importa `DataFailure`.
 
-- El único `try/catch` de `lib/` está en `ApiClient` y solo captura `DioException`.
-- `Result.of` y `Result.asyncOf` capturan únicamente el tipo `E`. Para `jsonDecode` y `fromJson` usa `Result<T, Object>.of(...).mapErr(...)` y mapea a `InvalidJsonFailure` o `UnexpectedJsonShapeFailure`.
+- Abre un `Result` con `switch` (`Ok` / `Err`) o, si solo hace falta un booleano, con `isOk()` / `isErr()`. No uses `map`, `andThen`, `mapErr`, `match`, `Result.of` ni `Result.asyncOf`.
+- El `try/catch` convierte una excepción en `Err`: `DioException` en `ApiClient`; `Object` en `UniversitiesJsonParser` (`InvalidJsonFailure` para `jsonDecode`; `UnexpectedJsonShapeFailure` para `fromJson` y `mapper.map`); `PlatformException` en `ImagePickerRepositoryImpl`.
 - Un JSON que no sea lista, o un elemento que no sea objeto, devuelve `Err` directo con `UnexpectedJsonShapeFailure`.
 - No uses `unwrap`, `expect` ni `throw` en `lib/`.
 - No uses `assert` para validar argumentos de casos de uso. Devuelve `Err(InvalidPageFailure)` o `Err(InvalidPageSizeFailure)` según corresponda.

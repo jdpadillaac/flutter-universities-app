@@ -18,9 +18,11 @@ class UniversitiesRemoteDataSourceImpl implements UniversitiesRemoteDataSource {
   final UniversitiesJsonParser _parser;
 
   @override
-  Future<Result<List<University>, DataFailure>> getUniversities() {
-    return _apiClient
-        .get(ApiConfig.universitiesPath)
-        .then((body) => body.andThenAsync(_parser.parse));
+  Future<Result<List<University>, DataFailure>> getUniversities() async {
+    final body = await _apiClient.get(ApiConfig.universitiesPath);
+    return switch (body) {
+      Ok(:final value) => await _parser.parse(value),
+      Err(:final error) => Err(error),
+    };
   }
 }

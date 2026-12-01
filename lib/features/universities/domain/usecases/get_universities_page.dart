@@ -26,7 +26,10 @@ class GetUniversitiesPage {
     }
 
     final result = await _repository.getUniversities();
-    return result.map((universities) => _slice(universities, page, pageSize));
+    return switch (result) {
+      Ok(:final value) => Ok(_slice(value, page, pageSize)),
+      Err(:final error) => Err(error),
+    };
   }
 
   UniversitiesSliceEntity _slice(

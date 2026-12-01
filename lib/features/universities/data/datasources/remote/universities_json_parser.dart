@@ -23,14 +23,14 @@ class UniversitiesJsonParser {
     String body,
     UniversityDtoMapper mapper,
   ) {
-    final decoded =
-        Result<Object?, Object>.of(
-          () => jsonDecode(body) as Object?,
-        ).mapErr<DataFailure>(
-          (error) => InvalidJsonFailure(message: error.toString()),
-        );
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(body) as Object?;
+    } on Object catch (error) {
+      return Err(InvalidJsonFailure(message: error.toString()));
+    }
 
-    return decoded.andThen((value) => _universitiesFromDecoded(value, mapper));
+    return _universitiesFromDecoded(decoded, mapper);
   }
 
   static Result<List<University>, DataFailure> _universitiesFromDecoded(
@@ -66,18 +66,12 @@ class UniversitiesJsonParser {
     Map<dynamic, dynamic> item,
     UniversityDtoMapper mapper,
   ) {
-    final dto =
-        Result<UniversityDto, Object>.of(
-          () => UniversityDto.fromJson(Map<String, dynamic>.from(item)),
-        ).mapErr<DataFailure>(
-          (error) => UnexpectedJsonShapeFailure(message: error.toString()),
-        );
-
-    return dto.andThen(
-      (value) => Result<University, Object>.of(() => mapper.map(value))
-          .mapErr<DataFailure>(
-            (error) => UnexpectedJsonShapeFailure(message: error.toString()),
-          ),
-    );
+    try {
+      final dto = UniversityDto.fromJson(Map<String, dynamic>.from(item));
+      final university = mapper.map(dto);
+      return Ok(university);
+    } on Object catch (error) {
+      return Err(UnexpectedJsonShapeFailure(message: error.toString()));
+    }
   }
 }

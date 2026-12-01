@@ -18,22 +18,21 @@ class ImagePickerRepositoryImpl implements ImagePickerRepository {
   };
 
   @override
-  Future<Result<String?, DomainFailure>> pick(ImageOrigin origin) {
+  Future<Result<String?, DomainFailure>> pick(ImageOrigin origin) async {
     final imageSource = switch (origin) {
       ImageOrigin.camera => ImageSource.camera,
       ImageOrigin.gallery => ImageSource.gallery,
     };
 
-    return Result.asyncOf<XFile?, PlatformException>(
-      () => _picker.pickImage(source: imageSource),
-    ).then((result) {
-      return result.match((file) {
-        if (file == null) {
-          return const Ok<String?, DomainFailure>(null);
-        }
-        return Ok<String?, DomainFailure>(file.path);
-      }, (error) => Err<String?, DomainFailure>(_mapPlatformException(error)));
-    });
+    try {
+      final file = await _picker.pickImage(source: imageSource);
+      if (file == null) {
+        return const Ok(null);
+      }
+      return Ok(file.path);
+    } on PlatformException catch (error) {
+      return Err(_mapPlatformException(error));
+    }
   }
 
   DomainFailure _mapPlatformException(PlatformException error) {

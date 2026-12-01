@@ -29,7 +29,7 @@ Flutter 3.50.1, Dio, oxidized, injectable con GetIt, go_router, flutter_bloc, fr
 ## Decisiones
 
 - El dominio no depende de freezed, json ni data.
-- `ApiClient` es el único `try/catch` de `lib/` y solo captura `DioException`.
+- Los errores oxidized se abren con `switch` (`Ok` / `Err`) o `isOk()` / `isErr()`. El `try/catch` en `lib/` captura `DioException` (`ApiClient`), `Object` (`UniversitiesJsonParser`) y `PlatformException` (`ImagePickerRepositoryImpl`).
 - El parseo corre en `Isolate.run`.
 - Imagen y conteo viven en memoria y se pierden al cerrar la app.
 - No hay comentarios en `lib/` ni en `test/`.

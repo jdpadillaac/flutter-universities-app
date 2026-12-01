@@ -21,10 +21,13 @@ class UniversitiesRepositoryImpl implements UniversitiesRepository {
     }
 
     final result = await _remoteDataSource.getUniversities();
-    return await result.match((universities) {
-      _cache = universities;
-      return Ok(universities);
-    }, (error) => Err(_mapDataFailure(error)));
+    switch (result) {
+      case Ok(:final value):
+        _cache = value;
+        return Ok(value);
+      case Err(:final error):
+        return Err(_mapDataFailure(error));
+    }
   }
 
   DomainFailure _mapDataFailure(DataFailure failure) {

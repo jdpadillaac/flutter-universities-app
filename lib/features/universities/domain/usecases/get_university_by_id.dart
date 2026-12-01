@@ -12,13 +12,21 @@ class GetUniversityById {
 
   Future<Result<University, DomainFailure>> call(String id) async {
     final result = await _repository.getUniversities();
-    return result.andThen((universities) {
-      for (final university in universities) {
-        if (university.id == id) {
-          return Ok(university);
-        }
+    return switch (result) {
+      Ok(:final value) => _findById(value, id),
+      Err(:final error) => Err(error),
+    };
+  }
+
+  Result<University, DomainFailure> _findById(
+    List<University> universities,
+    String id,
+  ) {
+    for (final university in universities) {
+      if (university.id == id) {
+        return Ok(university);
       }
-      return const Err(UniversityNotFoundFailure());
-    });
+    }
+    return const Err(UniversityNotFoundFailure());
   }
 }
