@@ -1,35 +1,131 @@
 {
   "@@locale": "es",
   "appTitle": "Universidades",
+  "@appTitle": {
+    "description": "Application title shown in the task switcher and MaterialApp."
+  },
   "unitedStatesCaption": "Estados Unidos",
+  "@unitedStatesCaption": {
+    "description": "Caption above the universities list header (static label)."
+  },
   "universitiesTitle": "Universidades",
+  "@universitiesTitle": {
+    "description": "Main title on the universities list screen."
+  },
   "viewAsList": "Ver como lista",
+  "@viewAsList": {
+    "description": "Accessibility label for switching to list layout."
+  },
   "viewAsGrid": "Ver como cuadrícula",
+  "@viewAsGrid": {
+    "description": "Accessibility label for switching to grid layout."
+  },
   "loadingMore": "Cargando más…",
+  "@loadingMore": {
+    "description": "Message shown while loading the next page of universities."
+  },
   "detailTitle": "Detalle",
+  "@detailTitle": {
+    "description": "Title in the university detail app bar."
+  },
   "backTooltip": "Volver",
+  "@backTooltip": {
+    "description": "Tooltip and semantics label for the back action on detail."
+  },
   "camera": "Cámara",
+  "@camera": {
+    "description": "Label for picking an image from the camera."
+  },
   "gallery": "Galería",
+  "@gallery": {
+    "description": "Label for picking an image from the photo gallery."
+  },
   "changeImage": "Cambiar",
+  "@changeImage": {
+    "description": "Button label to replace the current university image."
+  },
   "stateProvinceLabel": "Estado / provincia",
+  "@stateProvinceLabel": {
+    "description": "Label for the state or province field on detail."
+  },
   "domainLabel": "Dominio",
+  "@domainLabel": {
+    "description": "Label for the domain field on detail."
+  },
   "websiteLabel": "Sitio web",
+  "@websiteLabel": {
+    "description": "Label for the website links section on detail."
+  },
   "notAvailable": "No disponible",
+  "@notAvailable": {
+    "description": "Placeholder when optional university data is missing."
+  },
   "studentCountLabel": "Número de estudiantes",
+  "@studentCountLabel": {
+    "description": "Label for the student count input on detail."
+  },
   "save": "Guardar",
+  "@save": {
+    "description": "Button label to save the student count."
+  },
   "retry": "Reintentar",
+  "@retry": {
+    "description": "Button label to reload universities after an error."
+  },
   "emptyUniversities": "No hay universidades disponibles.",
+  "@emptyUniversities": {
+    "description": "Message when the catalog loaded successfully but is empty."
+  },
   "universityNotFound": "No se encontró la universidad.",
+  "@universityNotFound": {
+    "description": "Message on detail when the university id does not exist."
+  },
   "backToList": "Volver a la lista",
+  "@backToList": {
+    "description": "Button to navigate back to the list from not-found detail."
+  },
   "savedSuccess": "Guardado correctamente.",
+  "@savedSuccess": {
+    "description": "Snack bar message after saving student count."
+  },
   "studentCountEmpty": "Ingresa un número de estudiantes.",
+  "@studentCountEmpty": {
+    "description": "Validation error when the student count field is empty."
+  },
   "studentCountNotANumber": "El valor debe ser un número entero.",
+  "@studentCountNotANumber": {
+    "description": "Validation error when input is not an integer."
+  },
   "studentCountMustBePositive": "El valor debe ser mayor que cero.",
+  "@studentCountMustBePositive": {
+    "description": "Validation error when student count is zero or negative."
+  },
   "studentCountTooLarge": "El valor no puede superar 1.000.000.",
+  "@studentCountTooLarge": {
+    "description": "Validation error when student count exceeds the allowed maximum."
+  },
   "failureNetwork": "Ocurrió un error de red. Inténtalo de nuevo.",
+  "@failureNetwork": {
+    "description": "User-facing message for network failures loading universities."
+  },
   "failureParsing": "No se pudo procesar la respuesta.",
+  "@failureParsing": {
+    "description": "User-facing message when the remote catalog response is invalid."
+  },
   "failureUnexpected": "Ocurrió un error inesperado.",
+  "@failureUnexpected": {
+    "description": "Generic fallback message for unexpected domain failures."
+  },
   "failureNotFound": "No se encontró la universidad.",
+  "@failureNotFound": {
+    "description": "User-facing message when get-by-id fails with not found."
+  },
   "failurePermissionDenied": "Se denegó el permiso para usar la cámara o la galería.",
-  "failureCameraUnavailable": "La cámara no está disponible en este dispositivo."
+  "@failurePermissionDenied": {
+    "description": "User-facing message when image picker permission is denied."
+  },
+  "failureCameraUnavailable": "La cámara no está disponible en este dispositivo.",
+  "@failureCameraUnavailable": {
+    "description": "User-facing message when the device has no available camera."
+  }
 }
