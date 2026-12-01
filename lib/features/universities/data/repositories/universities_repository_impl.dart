@@ -1,8 +1,9 @@
 import 'package:injectable/injectable.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 import 'package:universities_app/features/universities/data/datasources/remote/universities_remote_datasource.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/repositories/universities_repository.dart';
 
 @LazySingleton(as: UniversitiesRepository)
@@ -13,14 +14,29 @@ class UniversitiesRepositoryImpl implements UniversitiesRepository {
   List<University>? _cache;
 
   @override
-  Future<Result<List<University>, Failure>> getUniversities() async {
+  Future<Result<List<University>, DomainFailure>> getUniversities() async {
     final cached = _cache;
     if (cached != null) {
       return Ok(cached);
     }
 
     final result = await _remoteDataSource.getUniversities();
-    result.matchOk((universities) => _cache = universities);
-    return result;
+    return await result.match((universities) {
+      _cache = universities;
+      return Ok(universities);
+    }, (error) => Err(_mapDataFailure(error)));
+  }
+
+  DomainFailure _mapDataFailure(DataFailure failure) {
+    return switch (failure) {
+      NetworkRequestFailure() => UniversitiesUnavailableFailure(cause: failure),
+      EmptyResponseFailure() => UniversitiesDataCorruptedFailure(
+        cause: failure,
+      ),
+      InvalidJsonFailure() => UniversitiesDataCorruptedFailure(cause: failure),
+      UnexpectedJsonShapeFailure() => UniversitiesDataCorruptedFailure(
+        cause: failure,
+      ),
+    };
   }
 }

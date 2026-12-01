@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/repositories/universities_repository.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_university_by_id.dart';
 
@@ -29,21 +29,24 @@ void main() {
 
   test('returns the matching university', () async {
     when(() => repository.getUniversities()).thenAnswer(
-      (_) async => const Ok<List<University>, Failure>([university]),
+      (_) async => const Ok<List<University>, DomainFailure>([university]),
     );
 
     final result = await useCase('sample--sample-edu');
 
-    expect(result, const Ok<University, Failure>(university));
+    expect(result, const Ok<University, DomainFailure>(university));
   });
 
-  test('returns NotFoundFailure when the id is missing', () async {
+  test('returns UniversityNotFoundFailure when the id is missing', () async {
     when(() => repository.getUniversities()).thenAnswer(
-      (_) async => const Ok<List<University>, Failure>([university]),
+      (_) async => const Ok<List<University>, DomainFailure>([university]),
     );
 
     final result = await useCase('missing');
 
-    expect(result, const Err<University, Failure>(NotFoundFailure()));
+    expect(
+      result,
+      const Err<University, DomainFailure>(UniversityNotFoundFailure()),
+    );
   });
 }

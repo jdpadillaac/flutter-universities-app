@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 import 'package:universities_app/features/universities/data/datasources/remote/universities_remote_datasource.dart';
 import 'package:universities_app/features/universities/data/repositories/universities_repository_impl.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 
 class MockUniversitiesRemoteDataSource extends Mock
     implements UniversitiesRemoteDataSource {}
@@ -43,12 +44,19 @@ void main() {
   });
 
   test('does not cache a network failure', () async {
-    const failure = NetworkFailure(message: 'down', statusCode: 503);
-    when(remote.getUniversities).thenAnswer((_) async => const Err(failure));
+    const dataFailure = NetworkRequestFailure(message: 'down', statusCode: 503);
+    when(
+      remote.getUniversities,
+    ).thenAnswer((_) async => const Err(dataFailure));
 
     final failed = await repository.getUniversities();
 
-    expect(failed.unwrapErr(), failure);
+    final domainFailure = failed.unwrapErr();
+    expect(domainFailure, isA<UniversitiesUnavailableFailure>());
+    expect(
+      (domainFailure as UniversitiesUnavailableFailure).cause,
+      dataFailure,
+    );
 
     when(
       remote.getUniversities,
@@ -59,21 +67,38 @@ void main() {
     verify(remote.getUniversities).called(2);
   });
 
-  test('propagates ParsingFailure', () async {
-    const failure = ParsingFailure(message: 'bad json');
-    when(remote.getUniversities).thenAnswer((_) async => const Err(failure));
+  test('maps InvalidJsonFailure to UniversitiesDataCorruptedFailure', () async {
+    const dataFailure = InvalidJsonFailure(message: 'bad json');
+    when(
+      remote.getUniversities,
+    ).thenAnswer((_) async => const Err(dataFailure));
 
     final result = await repository.getUniversities();
 
-    expect(result.unwrapErr(), failure);
+    final domainFailure = result.unwrapErr();
+    expect(domainFailure, isA<UniversitiesDataCorruptedFailure>());
+    expect(
+      (domainFailure as UniversitiesDataCorruptedFailure).cause,
+      dataFailure,
+    );
   });
 
-  test('propagates UnexpectedFailure', () async {
-    const failure = UnexpectedFailure(message: 'Bad state: nope');
-    when(remote.getUniversities).thenAnswer((_) async => const Err(failure));
+  test(
+    'maps UnexpectedJsonShapeFailure to UniversitiesDataCorruptedFailure',
+    () async {
+      const dataFailure = UnexpectedJsonShapeFailure(message: 'Bad shape');
+      when(
+        remote.getUniversities,
+      ).thenAnswer((_) async => const Err(dataFailure));
 
-    final result = await repository.getUniversities();
+      final result = await repository.getUniversities();
 
-    expect(result.unwrapErr(), failure);
-  });
+      final domainFailure = result.unwrapErr();
+      expect(domainFailure, isA<UniversitiesDataCorruptedFailure>());
+      expect(
+        (domainFailure as UniversitiesDataCorruptedFailure).cause,
+        dataFailure,
+      );
+    },
+  );
 }

@@ -37,7 +37,7 @@ Clean Architecture por feature. El dominio no importa Dio ni freezed.
 
 ```
 lib/
-  core/           red, Failure, tema, injectable, go_router
+  core/           red, Failure/DataFailure, tema, injectable, go_router
   features/universities/
     domain/       University, casos de uso, config de lista
     data/         remotos, DTOs, repositorios
@@ -54,7 +54,7 @@ lib/
 |------|----------|
 | Entidades | Equatable en dominio. Los DTO usan freezed y json_serializable, y no salen de data. |
 | JSON | Se descarga como texto. `jsonDecode` y el mapeo corren en `Isolate.run`. |
-| Errores | `Result` de oxidized. El único `try/catch` está en `ApiClient` y captura `DioException`. |
+| Errores | `Result` de oxidized con `DataFailure` en data/red y `DomainFailure` en dominio y UI. El repositorio traduce data→dominio con `cause`. El único `try/catch` está en `ApiClient` y captura `DioException`. |
 | Inyección | `injectable` y GetIt. `RegisterModule` registra Dio, GoRouter e ImagePicker. |
 | Estado | Bloc en lista y detalle. `LayoutCubit` solo alterna lista y cuadrícula. |
 | Paginación | Slice local del catálogo en memoria. `UniversitiesListConfig.pageSize` es 20. |

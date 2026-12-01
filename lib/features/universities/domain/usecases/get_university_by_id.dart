@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/repositories/universities_repository.dart';
 
 @injectable
@@ -10,7 +10,7 @@ class GetUniversityById {
 
   final UniversitiesRepository _repository;
 
-  Future<Result<University, Failure>> call(String id) async {
+  Future<Result<University, DomainFailure>> call(String id) async {
     final result = await _repository.getUniversities();
     return result.andThen((universities) {
       for (final university in universities) {
@@ -18,7 +18,7 @@ class GetUniversityById {
           return Ok(university);
         }
       }
-      return const Err(NotFoundFailure());
+      return const Err(UniversityNotFoundFailure());
     });
   }
 }

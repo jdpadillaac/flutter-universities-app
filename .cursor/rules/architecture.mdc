@@ -7,7 +7,7 @@ alwaysApply: true
 
 La app está organizada por feature en `domain`, `data` y `presentation`. `lib/core/` guarda red, errores, utilidades, inyección, router y tema.
 
-- El dominio no importa `data`, freezed, json_serializable ni Dio.
+- El dominio no importa `data`, freezed, json_serializable ni Dio. `DomainFailure` vive en `domain/failures/`; presentación no importa `DataFailure`.
 - Las entidades son clases `Equatable` con campos `final` y constructor `const`.
 - Los DTOs no salen de `data`. El mapeo a entidad vive en `UniversityDtoMapper`.
 - Presentación: `UniversitiesPage`, `UniversityDetailPage`, widgets de ítem y blocs/cubit asociados. No añadas pantallas que el código no tenga.

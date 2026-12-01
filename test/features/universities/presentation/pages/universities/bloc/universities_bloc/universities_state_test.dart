@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/presentation/pages/universities/bloc/universities_bloc/universities_state.dart';
 
 void main() {
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('UniversitiesFailure exposes failure and items', () {
-    const failure = NetworkFailure(message: 'down');
+    const failure = UniversitiesUnavailableFailure(message: 'down');
     const state = UniversitiesFailure(
       failure: failure,
       items: [university],

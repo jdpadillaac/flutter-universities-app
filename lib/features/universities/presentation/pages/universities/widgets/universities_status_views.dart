@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/core/theme/app_colors.dart';
 import 'package:universities_app/core/theme/app_sizes.dart';
 import 'package:universities_app/core/theme/app_spacing.dart';
 import 'package:universities_app/core/theme/app_typography.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/presentation/helpers/failure_message_resolver.dart';
 import 'package:universities_app/features/universities/presentation/pages/universities/bloc/universities_bloc/universities_bloc.dart';
 import 'package:universities_app/features/universities/presentation/pages/universities/bloc/universities_bloc/universities_event.dart';
@@ -39,7 +39,7 @@ class UniversitiesFailureState extends StatelessWidget
     with FailureMessageResolver {
   const UniversitiesFailureState({required this.failure, super.key});
 
-  final Failure failure;
+  final DomainFailure failure;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +70,7 @@ class UniversitiesInlineFailureBanner extends StatelessWidget
     with FailureMessageResolver {
   const UniversitiesInlineFailureBanner({required this.failure, super.key});
 
-  final Failure failure;
+  final DomainFailure failure;
 
   @override
   Widget build(BuildContext context) {

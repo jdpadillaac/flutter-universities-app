@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 import 'package:universities_app/core/utils/html_entity_decoder.dart';
 import 'package:universities_app/features/universities/data/datasources/remote/dtos/university_dto.dart';
 import 'package:universities_app/features/universities/data/datasources/remote/universities_json_parser.dart';
@@ -54,36 +54,45 @@ void main() {
     expect(result.unwrap().first.id, 'fixed');
   });
 
-  test('returns ParsingFailure when the JSON is invalid', () async {
+  test('returns InvalidJsonFailure when the JSON is invalid', () async {
     final result = await parser.parse('{');
 
-    expect(result.unwrapErr(), isA<ParsingFailure>());
+    expect(result.unwrapErr(), isA<InvalidJsonFailure>());
     expect(result.unwrapErr().message, contains('FormatException'));
   });
 
-  test('returns ParsingFailure when the JSON is not a list', () async {
-    final result = await parser.parse('{}');
+  test(
+    'returns UnexpectedJsonShapeFailure when the JSON is not a list',
+    () async {
+      final result = await parser.parse('{}');
 
-    expect(
-      result.unwrapErr(),
-      const ParsingFailure(message: 'Expected a JSON list.'),
-    );
-  });
+      expect(
+        result.unwrapErr(),
+        const UnexpectedJsonShapeFailure(message: 'Expected a JSON list.'),
+      );
+    },
+  );
 
-  test('returns ParsingFailure when an item is not an object', () async {
-    final result = await parser.parse('[1]');
+  test(
+    'returns UnexpectedJsonShapeFailure when an item is not an object',
+    () async {
+      final result = await parser.parse('[1]');
 
-    expect(
-      result.unwrapErr(),
-      const ParsingFailure(message: 'Expected a JSON object.'),
-    );
-  });
+      expect(
+        result.unwrapErr(),
+        const UnexpectedJsonShapeFailure(message: 'Expected a JSON object.'),
+      );
+    },
+  );
 
-  test('returns ParsingFailure when an object cannot be read', () async {
-    final result = await parser.parse('[{"name":1}]');
+  test(
+    'returns UnexpectedJsonShapeFailure when an object cannot be read',
+    () async {
+      final result = await parser.parse('[{"name":1}]');
 
-    expect(result.unwrapErr(), isA<ParsingFailure>());
-  });
+      expect(result.unwrapErr(), isA<UnexpectedJsonShapeFailure>());
+    },
+  );
 
   test('returns an empty list for an empty catalog', () async {
     final result = await parser.parse('[]');

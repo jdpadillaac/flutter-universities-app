@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/universities_slice_entity.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/repositories/universities_repository.dart';
 import 'package:universities_app/features/universities/domain/services/university_id_generator.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_universities_page.dart';
@@ -44,9 +44,9 @@ void main() {
 
   test('returns the first page and keeps the default page size', () async {
     final universities = catalog.take(3);
-    when(
-      repository.getUniversities,
-    ).thenAnswer((_) async => Ok<List<University>, Failure>(universities));
+    when(repository.getUniversities).thenAnswer(
+      (_) async => Ok<List<University>, DomainFailure>(universities),
+    );
 
     final result = await useCase(page: 0);
 
@@ -58,9 +58,9 @@ void main() {
 
   test('returns a partial last page', () async {
     final universities = catalog.take(5);
-    when(
-      repository.getUniversities,
-    ).thenAnswer((_) async => Ok<List<University>, Failure>(universities));
+    when(repository.getUniversities).thenAnswer(
+      (_) async => Ok<List<University>, DomainFailure>(universities),
+    );
 
     final result = await useCase(page: 2, pageSize: 2);
 
@@ -75,9 +75,9 @@ void main() {
 
   test('returns the first slice when more pages remain', () async {
     final universities = catalog.take(5);
-    when(
-      repository.getUniversities,
-    ).thenAnswer((_) async => Ok<List<University>, Failure>(universities));
+    when(repository.getUniversities).thenAnswer(
+      (_) async => Ok<List<University>, DomainFailure>(universities),
+    );
 
     final result = await useCase(page: 0, pageSize: 2);
 
@@ -92,9 +92,9 @@ void main() {
 
   test('returns an empty page past the end', () async {
     final universities = catalog.take(5);
-    when(
-      repository.getUniversities,
-    ).thenAnswer((_) async => Ok<List<University>, Failure>(universities));
+    when(repository.getUniversities).thenAnswer(
+      (_) async => Ok<List<University>, DomainFailure>(universities),
+    );
 
     final result = await useCase(page: 3, pageSize: 2);
 
@@ -105,33 +105,27 @@ void main() {
   });
 
   test('propagates Err from the repository', () async {
-    const failure = NetworkFailure(message: 'down', statusCode: 503);
-    when(
-      repository.getUniversities,
-    ).thenAnswer((_) async => const Err<List<University>, Failure>(failure));
+    const failure = UniversitiesUnavailableFailure();
+    when(repository.getUniversities).thenAnswer(
+      (_) async => const Err<List<University>, DomainFailure>(failure),
+    );
 
     final result = await useCase(page: 0);
 
     expect(result.unwrapErr(), failure);
   });
 
-  test('returns UnexpectedFailure when page is below 0', () async {
+  test('returns InvalidPageFailure when page is below 0', () async {
     final result = await useCase(page: -1);
 
-    expect(
-      result.unwrapErr(),
-      const UnexpectedFailure(message: 'page must be >= 0'),
-    );
+    expect(result.unwrapErr(), const InvalidPageFailure());
     verifyNever(repository.getUniversities);
   });
 
-  test('returns UnexpectedFailure when pageSize is below 1', () async {
+  test('returns InvalidPageSizeFailure when pageSize is below 1', () async {
     final result = await useCase(page: 1, pageSize: 0);
 
-    expect(
-      result.unwrapErr(),
-      const UnexpectedFailure(message: 'pageSize must be > 0'),
-    );
+    expect(result.unwrapErr(), const InvalidPageSizeFailure());
     verifyNever(repository.getUniversities);
   });
 }

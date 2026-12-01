@@ -4,10 +4,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
 import 'package:universities_app/app.dart';
 import 'package:universities_app/core/di/injection.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/universities_slice_entity.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
 import 'package:universities_app/features/universities/domain/entities/university_extras.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/services/university_id_generator.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_universities_page.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_university_by_id.dart';
@@ -64,13 +64,13 @@ void main() {
     getIt.registerFactory<GetUniversityById>(() => getUniversityById);
     getIt.registerFactory<GetUniversityExtras>(() => getUniversityExtras);
     when(() => getUniversitiesPage(page: any(named: 'page'))).thenAnswer(
-      (_) async => Ok<UniversitiesSliceEntity, Failure>(
+      (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
         UniversitiesSliceEntity(items: [catalog.sample()], hasReachedMax: true),
       ),
     );
     when(
       () => getUniversityById(any()),
-    ).thenAnswer((_) async => Ok<University, Failure>(catalog.sample()));
+    ).thenAnswer((_) async => Ok<University, DomainFailure>(catalog.sample()));
     when(() => getUniversityExtras(any())).thenReturn(const UniversityExtras());
   });
 

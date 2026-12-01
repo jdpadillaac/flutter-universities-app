@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/data/repositories/image_picker_repository_impl.dart';
 import 'package:universities_app/features/universities/domain/entities/image_origin.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 
 class MockImagePicker extends Mock implements ImagePicker {}
 
@@ -32,7 +32,7 @@ void main() {
 
     final result = await repository.pick(ImageOrigin.gallery);
 
-    expect(result, const Ok<String?, Failure>('/tmp/photo.jpg'));
+    expect(result, const Ok<String?, DomainFailure>('/tmp/photo.jpg'));
   });
 
   test('returns Ok with null when the user cancels', () async {
@@ -42,17 +42,20 @@ void main() {
 
     final result = await repository.pick(ImageOrigin.camera);
 
-    expect(result, const Ok<String?, Failure>(null));
+    expect(result, const Ok<String?, DomainFailure>(null));
   });
 
-  test('returns PermissionDeniedFailure for permission errors', () async {
+  test('returns ImagePermissionDeniedFailure for permission errors', () async {
     when(
       () => picker.pickImage(source: ImageSource.camera),
     ).thenThrow(PlatformException(code: 'camera_access_denied'));
 
     final result = await repository.pick(ImageOrigin.camera);
 
-    expect(result, const Err<String?, Failure>(PermissionDeniedFailure()));
+    expect(
+      result,
+      const Err<String?, DomainFailure>(ImagePermissionDeniedFailure()),
+    );
   });
 
   test('returns CameraUnavailableFailure when camera is missing', () async {
@@ -62,17 +65,20 @@ void main() {
 
     final result = await repository.pick(ImageOrigin.camera);
 
-    expect(result, const Err<String?, Failure>(CameraUnavailableFailure()));
+    expect(
+      result,
+      const Err<String?, DomainFailure>(CameraUnavailableFailure()),
+    );
   });
 
-  test('returns UnexpectedFailure for other platform errors', () async {
+  test('returns ImagePickFailure for other platform errors', () async {
     when(
       () => picker.pickImage(source: ImageSource.gallery),
     ).thenThrow(PlatformException(code: 'unknown', message: 'broken'));
 
     final result = await repository.pick(ImageOrigin.gallery);
 
-    expect(result, isA<Err<String?, Failure>>());
-    expect((result as Err).error, isA<UnexpectedFailure>());
+    expect(result, isA<Err<String?, DomainFailure>>());
+    expect((result as Err).error, isA<ImagePickFailure>());
   });
 }

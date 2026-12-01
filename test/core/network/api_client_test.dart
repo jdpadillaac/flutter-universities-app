@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 import 'package:universities_app/core/network/api_client.dart';
 
 class MockDio extends Mock implements Dio {}
@@ -62,7 +62,7 @@ void main() {
 
     final result = await client.get('/universities.json');
 
-    expect(result, const Ok<String, Failure>('[]'));
+    expect(result, const Ok<String, DataFailure>('[]'));
     final options =
         verify(
               () => dio.get<String>(
@@ -74,12 +74,12 @@ void main() {
     expect(options.responseType, ResponseType.plain);
   });
 
-  test('returns ParsingFailure when the body is null', () async {
+  test('returns EmptyResponseFailure when the body is null', () async {
     stub.body('/universities.json', null);
 
     final result = await client.get('/universities.json');
 
-    expect(result, const Err<String, Failure>(ParsingFailure()));
+    expect(result, const Err<String, DataFailure>(EmptyResponseFailure()));
   });
 
   test('maps DioException status and message', () async {
@@ -93,8 +93,8 @@ void main() {
 
     expect(
       result,
-      const Err<String, Failure>(
-        NetworkFailure(message: 'unavailable', statusCode: 503),
+      const Err<String, DataFailure>(
+        NetworkRequestFailure(message: 'unavailable', statusCode: 503),
       ),
     );
   });
@@ -104,7 +104,7 @@ void main() {
 
     final result = await client.get('/universities.json');
 
-    expect(result, const Err<String, Failure>(NetworkFailure()));
+    expect(result, const Err<String, DataFailure>(NetworkRequestFailure()));
   });
 
   test('lets non-Dio errors escape', () {

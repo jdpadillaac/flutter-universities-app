@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/universities_slice_entity.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/services/university_id_generator.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_all_university_extras.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_universities_page.dart';
@@ -121,7 +121,7 @@ void main() {
 
   testWidgets('shows initial failure with retry', (tester) async {
     when(() => getUniversitiesPage(page: 0)).thenAnswer(
-      (_) async => Ok<UniversitiesSliceEntity, Failure>(
+      (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
         UniversitiesSliceEntity(items: catalog.take(1), hasReachedMax: true),
       ),
     );
@@ -129,7 +129,7 @@ void main() {
     final bloc = UniversitiesBloc(getUniversitiesPage)
       ..emit(
         const UniversitiesFailure(
-          failure: NetworkFailure(message: 'offline'),
+          failure: UniversitiesUnavailableFailure(message: 'offline'),
           items: [],
           hasReachedMax: false,
         ),
@@ -156,7 +156,9 @@ void main() {
     final bloc = UniversitiesBloc(getUniversitiesPage)
       ..emit(
         UniversitiesFailure(
-          failure: const NetworkFailure(message: 'append failed'),
+          failure: const UniversitiesUnavailableFailure(
+            message: 'append failed',
+          ),
           items: items,
           hasReachedMax: false,
         ),
@@ -213,12 +215,12 @@ void main() {
 
   testWidgets('requests the next page near the scroll end', (tester) async {
     when(() => getUniversitiesPage(page: 0)).thenAnswer(
-      (_) async => Ok<UniversitiesSliceEntity, Failure>(
+      (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
         UniversitiesSliceEntity(items: catalog.take(30), hasReachedMax: false),
       ),
     );
     when(() => getUniversitiesPage(page: 1)).thenAnswer(
-      (_) async => Ok<UniversitiesSliceEntity, Failure>(
+      (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
         UniversitiesSliceEntity(items: [catalog.at(30)], hasReachedMax: true),
       ),
     );

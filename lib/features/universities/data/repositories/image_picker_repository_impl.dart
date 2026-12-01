@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/image_origin.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/repositories/image_picker_repository.dart';
 
 @LazySingleton(as: ImagePickerRepository)
@@ -18,7 +18,7 @@ class ImagePickerRepositoryImpl implements ImagePickerRepository {
   };
 
   @override
-  Future<Result<String?, Failure>> pick(ImageOrigin origin) {
+  Future<Result<String?, DomainFailure>> pick(ImageOrigin origin) {
     final imageSource = switch (origin) {
       ImageOrigin.camera => ImageSource.camera,
       ImageOrigin.gallery => ImageSource.gallery,
@@ -29,20 +29,20 @@ class ImagePickerRepositoryImpl implements ImagePickerRepository {
     ).then((result) {
       return result.match((file) {
         if (file == null) {
-          return const Ok<String?, Failure>(null);
+          return const Ok<String?, DomainFailure>(null);
         }
-        return Ok<String?, Failure>(file.path);
-      }, (error) => Err<String?, Failure>(_mapPlatformException(error)));
+        return Ok<String?, DomainFailure>(file.path);
+      }, (error) => Err<String?, DomainFailure>(_mapPlatformException(error)));
     });
   }
 
-  Failure _mapPlatformException(PlatformException error) {
+  DomainFailure _mapPlatformException(PlatformException error) {
     if (_permissionDeniedCodes.contains(error.code)) {
-      return const PermissionDeniedFailure();
+      return const ImagePermissionDeniedFailure();
     }
     if (error.code == 'no_available_camera') {
       return const CameraUnavailableFailure();
     }
-    return UnexpectedFailure(message: error.message ?? 'Failed to pick image.');
+    return ImagePickFailure(message: error.message ?? 'Failed to pick image.');
   }
 }

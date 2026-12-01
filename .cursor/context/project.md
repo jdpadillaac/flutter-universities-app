@@ -21,7 +21,7 @@ Flutter 3.50.1, Dio, oxidized, injectable con GetIt, go_router, flutter_bloc, fr
 ## Casos de uso
 
 - `GetUniversitiesPage`: pide el catálogo y devuelve un `UniversitiesSliceEntity` (`items` y `hasReachedMax`).
-- `GetUniversityById`: busca por `id` en ese catálogo. Si no está, `NotFoundFailure`.
+- `GetUniversityById`: busca por `id` en ese catálogo. Si no está, `UniversityNotFoundFailure`.
 - `GetUniversityExtras` y `GetAllUniversityExtras`: leen imagen y conteo de la sesión.
 - `SaveUniversityImage` y `SaveUniversityStudentCount`: escriben en `UniversityExtrasRepository`.
 - `PickUniversityImage`: único acceso a cámara o galería desde el bloc de detalle.
