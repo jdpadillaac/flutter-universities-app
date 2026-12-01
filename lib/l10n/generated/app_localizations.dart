@@ -94,193 +94,193 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
 
-  /// No description provided for @appTitle.
+  /// Application title shown in the task switcher and MaterialApp.
   ///
   /// In es, this message translates to:
   /// **'Universidades'**
   String get appTitle;
 
-  /// No description provided for @unitedStatesCaption.
+  /// Caption above the universities list header (static label).
   ///
   /// In es, this message translates to:
   /// **'Estados Unidos'**
   String get unitedStatesCaption;
 
-  /// No description provided for @universitiesTitle.
+  /// Main title on the universities list screen.
   ///
   /// In es, this message translates to:
   /// **'Universidades'**
   String get universitiesTitle;
 
-  /// No description provided for @viewAsList.
+  /// Accessibility label for switching to list layout.
   ///
   /// In es, this message translates to:
   /// **'Ver como lista'**
   String get viewAsList;
 
-  /// No description provided for @viewAsGrid.
+  /// Accessibility label for switching to grid layout.
   ///
   /// In es, this message translates to:
   /// **'Ver como cuadrícula'**
   String get viewAsGrid;
 
-  /// No description provided for @loadingMore.
+  /// Message shown while loading the next page of universities.
   ///
   /// In es, this message translates to:
   /// **'Cargando más…'**
   String get loadingMore;
 
-  /// No description provided for @detailTitle.
+  /// Title in the university detail app bar.
   ///
   /// In es, this message translates to:
   /// **'Detalle'**
   String get detailTitle;
 
-  /// No description provided for @backTooltip.
+  /// Tooltip and semantics label for the back action on detail.
   ///
   /// In es, this message translates to:
   /// **'Volver'**
   String get backTooltip;
 
-  /// No description provided for @camera.
+  /// Label for picking an image from the camera.
   ///
   /// In es, this message translates to:
   /// **'Cámara'**
   String get camera;
 
-  /// No description provided for @gallery.
+  /// Label for picking an image from the photo gallery.
   ///
   /// In es, this message translates to:
   /// **'Galería'**
   String get gallery;
 
-  /// No description provided for @changeImage.
+  /// Button label to replace the current university image.
   ///
   /// In es, this message translates to:
   /// **'Cambiar'**
   String get changeImage;
 
-  /// No description provided for @stateProvinceLabel.
+  /// Label for the state or province field on detail.
   ///
   /// In es, this message translates to:
   /// **'Estado / provincia'**
   String get stateProvinceLabel;
 
-  /// No description provided for @domainLabel.
+  /// Label for the domain field on detail.
   ///
   /// In es, this message translates to:
   /// **'Dominio'**
   String get domainLabel;
 
-  /// No description provided for @websiteLabel.
+  /// Label for the website links section on detail.
   ///
   /// In es, this message translates to:
   /// **'Sitio web'**
   String get websiteLabel;
 
-  /// No description provided for @notAvailable.
+  /// Placeholder when optional university data is missing.
   ///
   /// In es, this message translates to:
   /// **'No disponible'**
   String get notAvailable;
 
-  /// No description provided for @studentCountLabel.
+  /// Label for the student count input on detail.
   ///
   /// In es, this message translates to:
   /// **'Número de estudiantes'**
   String get studentCountLabel;
 
-  /// No description provided for @save.
+  /// Button label to save the student count.
   ///
   /// In es, this message translates to:
   /// **'Guardar'**
   String get save;
 
-  /// No description provided for @retry.
+  /// Button label to reload universities after an error.
   ///
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get retry;
 
-  /// No description provided for @emptyUniversities.
+  /// Message when the catalog loaded successfully but is empty.
   ///
   /// In es, this message translates to:
   /// **'No hay universidades disponibles.'**
   String get emptyUniversities;
 
-  /// No description provided for @universityNotFound.
+  /// Message on detail when the university id does not exist.
   ///
   /// In es, this message translates to:
   /// **'No se encontró la universidad.'**
   String get universityNotFound;
 
-  /// No description provided for @backToList.
+  /// Button to navigate back to the list from not-found detail.
   ///
   /// In es, this message translates to:
   /// **'Volver a la lista'**
   String get backToList;
 
-  /// No description provided for @savedSuccess.
+  /// Snack bar message after saving student count.
   ///
   /// In es, this message translates to:
   /// **'Guardado correctamente.'**
   String get savedSuccess;
 
-  /// No description provided for @studentCountEmpty.
+  /// Validation error when the student count field is empty.
   ///
   /// In es, this message translates to:
   /// **'Ingresa un número de estudiantes.'**
   String get studentCountEmpty;
 
-  /// No description provided for @studentCountNotANumber.
+  /// Validation error when input is not an integer.
   ///
   /// In es, this message translates to:
   /// **'El valor debe ser un número entero.'**
   String get studentCountNotANumber;
 
-  /// No description provided for @studentCountMustBePositive.
+  /// Validation error when student count is zero or negative.
   ///
   /// In es, this message translates to:
   /// **'El valor debe ser mayor que cero.'**
   String get studentCountMustBePositive;
 
-  /// No description provided for @studentCountTooLarge.
+  /// Validation error when student count exceeds the allowed maximum.
   ///
   /// In es, this message translates to:
   /// **'El valor no puede superar 1.000.000.'**
   String get studentCountTooLarge;
 
-  /// No description provided for @failureNetwork.
+  /// User-facing message for network failures loading universities.
   ///
   /// In es, this message translates to:
   /// **'Ocurrió un error de red. Inténtalo de nuevo.'**
   String get failureNetwork;
 
-  /// No description provided for @failureParsing.
+  /// User-facing message when the remote catalog response is invalid.
   ///
   /// In es, this message translates to:
   /// **'No se pudo procesar la respuesta.'**
   String get failureParsing;
 
-  /// No description provided for @failureUnexpected.
+  /// Generic fallback message for unexpected domain failures.
   ///
   /// In es, this message translates to:
   /// **'Ocurrió un error inesperado.'**
   String get failureUnexpected;
 
-  /// No description provided for @failureNotFound.
+  /// User-facing message when get-by-id fails with not found.
   ///
   /// In es, this message translates to:
   /// **'No se encontró la universidad.'**
   String get failureNotFound;
 
-  /// No description provided for @failurePermissionDenied.
+  /// User-facing message when image picker permission is denied.
   ///
   /// In es, this message translates to:
   /// **'Se denegó el permiso para usar la cámara o la galería.'**
   String get failurePermissionDenied;
 
-  /// No description provided for @failureCameraUnavailable.
+  /// User-facing message when the device has no available camera.
   ///
   /// In es, this message translates to:
   /// **'La cámara no está disponible en este dispositivo.'**

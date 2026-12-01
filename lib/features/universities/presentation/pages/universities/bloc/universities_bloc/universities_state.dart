@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 
 sealed class UniversitiesState extends Equatable {
   const UniversitiesState();
@@ -51,7 +51,7 @@ final class UniversitiesFailure extends UniversitiesState {
     required this.hasReachedMax,
   });
 
-  final Failure failure;
+  final DomainFailure failure;
   final List<University> items;
   final bool hasReachedMax;
 

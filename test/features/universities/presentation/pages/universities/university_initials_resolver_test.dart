@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:universities_app/features/universities/presentation/pages/universities/university_initials_resolver.dart';
+import 'package:universities_app/features/universities/presentation/helpers/university_initials_resolver.dart';
 
 class _UniversityInitialsProbe with UniversityInitialsResolver {
   const _UniversityInitialsProbe();

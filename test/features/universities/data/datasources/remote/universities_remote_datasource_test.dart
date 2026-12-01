@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 import 'package:universities_app/core/network/api_client.dart';
 import 'package:universities_app/core/network/api_config.dart';
 import 'package:universities_app/features/universities/data/datasources/remote/universities_json_parser.dart';
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('returns the client failure without parsing', () async {
-    const failure = NetworkFailure(message: 'down', statusCode: 503);
+    const failure = NetworkRequestFailure(message: 'down', statusCode: 503);
     when(
       () => apiClient.get(ApiConfig.universitiesPath),
     ).thenAnswer((_) async => const Err(failure));
@@ -63,7 +63,7 @@ void main() {
   });
 
   test('returns the parser failure', () async {
-    const failure = ParsingFailure(message: 'bad json');
+    const failure = InvalidJsonFailure(message: 'bad json');
     when(
       () => apiClient.get(ApiConfig.universitiesPath),
     ).thenAnswer((_) async => const Ok('{'));

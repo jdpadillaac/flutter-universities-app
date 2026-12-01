@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/value_objects/student_count.dart';
 
 enum StudentCountSaveStatus { idle, saved }
@@ -39,7 +39,7 @@ final class UniversityDetailLoaded extends UniversityDetailState {
   final StudentCountError? validationError;
   final bool studentsTouched;
   final StudentCountSaveStatus saveStatus;
-  final Failure? imageFailure;
+  final DomainFailure? imageFailure;
 
   bool get isValid =>
       StudentCount.parse(studentsInput).isOk() && studentsInput.isNotEmpty;
@@ -54,7 +54,7 @@ final class UniversityDetailLoaded extends UniversityDetailState {
     StudentCountError? validationError,
     bool? studentsTouched,
     StudentCountSaveStatus? saveStatus,
-    Failure? imageFailure,
+    DomainFailure? imageFailure,
     bool clearValidationError = false,
     bool clearImageFailure = false,
   }) {

@@ -2,10 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/image_origin.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
 import 'package:universities_app/features/universities/domain/entities/university_extras.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_university_by_id.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_university_extras.dart';
 import 'package:universities_app/features/universities/domain/usecases/pick_university_image.dart';
@@ -69,9 +69,9 @@ void main() {
     build: buildBloc,
     act: (bloc) => bloc.add(const UniversityDetailRequested('u-id')),
     setUp: () {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras(imagePath: '/img.jpg'));
@@ -103,7 +103,8 @@ void main() {
     act: (bloc) => bloc.add(const UniversityDetailRequested('missing')),
     setUp: () {
       when(() => getUniversityById('missing')).thenAnswer(
-        (_) async => const Err<University, Failure>(NotFoundFailure()),
+        (_) async =>
+            const Err<University, DomainFailure>(UniversityNotFoundFailure()),
       );
     },
     expect: () => [
@@ -132,9 +133,9 @@ void main() {
     'saves student count when form is valid',
     build: buildBloc,
     act: (bloc) async {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras());
@@ -186,15 +187,15 @@ void main() {
     'persists image immediately after a successful pick',
     build: buildBloc,
     act: (bloc) async {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras());
-      when(
-        () => pickUniversityImage(ImageOrigin.camera),
-      ).thenAnswer((_) async => const Ok<String?, Failure>('/tmp/photo.jpg'));
+      when(() => pickUniversityImage(ImageOrigin.camera)).thenAnswer(
+        (_) async => const Ok<String?, DomainFailure>('/tmp/photo.jpg'),
+      );
       bloc
         ..add(const UniversityDetailRequested('u-id'))
         ..add(const UniversityImagePickRequested(ImageOrigin.camera));
@@ -222,15 +223,15 @@ void main() {
     'ignores cancelled image picks',
     build: buildBloc,
     act: (bloc) async {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras());
       when(
         () => pickUniversityImage(ImageOrigin.gallery),
-      ).thenAnswer((_) async => const Ok<String?, Failure>(null));
+      ).thenAnswer((_) async => const Ok<String?, DomainFailure>(null));
       bloc
         ..add(const UniversityDetailRequested('u-id'))
         ..add(const UniversityImagePickRequested(ImageOrigin.gallery));
@@ -256,14 +257,14 @@ void main() {
     'stores image failure when the picker fails',
     build: buildBloc,
     act: (bloc) async {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras());
       when(() => pickUniversityImage(ImageOrigin.camera)).thenAnswer(
-        (_) async => const Err<String?, Failure>(UnexpectedFailure()),
+        (_) async => const Err<String?, DomainFailure>(ImagePickFailure()),
       );
       bloc
         ..add(const UniversityDetailRequested('u-id'))
@@ -275,7 +276,7 @@ void main() {
       isA<UniversityDetailLoaded>().having(
         (state) => state.imageFailure,
         'imageFailure',
-        const UnexpectedFailure(),
+        const ImagePickFailure(),
       ),
     ],
   );
@@ -284,14 +285,15 @@ void main() {
     'stores permission failure when pick is denied',
     build: buildBloc,
     act: (bloc) async {
-      when(
-        () => getUniversityById('u-id'),
-      ).thenAnswer((_) async => const Ok<University, Failure>(university));
+      when(() => getUniversityById('u-id')).thenAnswer(
+        (_) async => const Ok<University, DomainFailure>(university),
+      );
       when(
         () => getUniversityExtras('u-id'),
       ).thenReturn(const UniversityExtras());
       when(() => pickUniversityImage(ImageOrigin.gallery)).thenAnswer(
-        (_) async => const Err<String?, Failure>(PermissionDeniedFailure()),
+        (_) async =>
+            const Err<String?, DomainFailure>(ImagePermissionDeniedFailure()),
       );
       bloc
         ..add(const UniversityDetailRequested('u-id'))
@@ -303,7 +305,7 @@ void main() {
       isA<UniversityDetailLoaded>().having(
         (state) => state.imageFailure,
         'imageFailure',
-        const PermissionDeniedFailure(),
+        const ImagePermissionDeniedFailure(),
       ),
     ],
   );

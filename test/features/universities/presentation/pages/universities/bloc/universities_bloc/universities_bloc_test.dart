@@ -2,9 +2,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
 import 'package:universities_app/features/universities/domain/entities/universities_slice_entity.dart';
 import 'package:universities_app/features/universities/domain/entities/university.dart';
+import 'package:universities_app/features/universities/domain/failures/domain_failure.dart';
 import 'package:universities_app/features/universities/domain/services/university_id_generator.dart';
 import 'package:universities_app/features/universities/domain/usecases/get_universities_page.dart';
 import 'package:universities_app/features/universities/presentation/pages/universities/bloc/universities_bloc/universities_bloc.dart';
@@ -51,7 +51,7 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: catalog.take(2), hasReachedMax: false),
         ),
       );
@@ -68,8 +68,8 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => const Err<UniversitiesSliceEntity, Failure>(
-          NetworkFailure(message: 'down', statusCode: 503),
+        (_) async => const Err<UniversitiesSliceEntity, DomainFailure>(
+          UniversitiesUnavailableFailure(message: 'down'),
         ),
       );
     },
@@ -77,7 +77,7 @@ void main() {
     expect: () => [
       const UniversitiesLoading(),
       const UniversitiesFailure(
-        failure: NetworkFailure(message: 'down', statusCode: 503),
+        failure: UniversitiesUnavailableFailure(message: 'down'),
         items: [],
         hasReachedMax: false,
       ),
@@ -89,12 +89,12 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: catalog.take(1), hasReachedMax: false),
         ),
       );
       when(() => getUniversitiesPage(page: 1)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: [catalog.at(1)], hasReachedMax: true),
         ),
       );
@@ -121,13 +121,13 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: catalog.take(1), hasReachedMax: false),
         ),
       );
       when(() => getUniversitiesPage(page: 1)).thenAnswer(
-        (_) async => const Err<UniversitiesSliceEntity, Failure>(
-          NetworkFailure(message: 'append failed'),
+        (_) async => const Err<UniversitiesSliceEntity, DomainFailure>(
+          UniversitiesUnavailableFailure(message: 'append failed'),
         ),
       );
     },
@@ -145,7 +145,7 @@ void main() {
         isLoadingMore: true,
       ),
       UniversitiesFailure(
-        failure: const NetworkFailure(message: 'append failed'),
+        failure: const UniversitiesUnavailableFailure(message: 'append failed'),
         items: catalog.take(1),
         hasReachedMax: false,
       ),
@@ -180,13 +180,13 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: catalog.take(1), hasReachedMax: true),
         ),
       );
     },
     seed: () => const UniversitiesFailure(
-      failure: NetworkFailure(message: 'down'),
+      failure: UniversitiesUnavailableFailure(message: 'down'),
       items: [],
       hasReachedMax: false,
     ),
@@ -202,13 +202,13 @@ void main() {
     build: buildBloc,
     setUp: () {
       when(() => getUniversitiesPage(page: 0)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: catalog.take(1), hasReachedMax: false),
         ),
       );
       when(() => getUniversitiesPage(page: 1)).thenAnswer(
-        (_) async => const Err<UniversitiesSliceEntity, Failure>(
-          NetworkFailure(message: 'append failed'),
+        (_) async => const Err<UniversitiesSliceEntity, DomainFailure>(
+          UniversitiesUnavailableFailure(message: 'append failed'),
         ),
       );
     },
@@ -218,7 +218,7 @@ void main() {
       bloc.add(const UniversitiesNextPageRequested());
       await Future<void>.delayed(Duration.zero);
       when(() => getUniversitiesPage(page: 1)).thenAnswer(
-        (_) async => Ok<UniversitiesSliceEntity, Failure>(
+        (_) async => Ok<UniversitiesSliceEntity, DomainFailure>(
           UniversitiesSliceEntity(items: [catalog.at(1)], hasReachedMax: true),
         ),
       );
@@ -233,7 +233,7 @@ void main() {
         isLoadingMore: true,
       ),
       UniversitiesFailure(
-        failure: const NetworkFailure(message: 'append failed'),
+        failure: const UniversitiesUnavailableFailure(message: 'append failed'),
         items: catalog.take(1),
         hasReachedMax: false,
       ),

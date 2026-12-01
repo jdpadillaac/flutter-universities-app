@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oxidized/oxidized.dart';
-import 'package:universities_app/core/error/failure.dart';
+import 'package:universities_app/core/error/data_failure.dart';
 
 @lazySingleton
 class ApiClient {
@@ -9,7 +9,7 @@ class ApiClient {
 
   final Dio _dio;
 
-  Future<Result<String, Failure>> get(String path) async {
+  Future<Result<String, DataFailure>> get(String path) async {
     try {
       final response = await _dio.get<String>(
         path,
@@ -17,12 +17,12 @@ class ApiClient {
       );
       final data = response.data;
       if (data == null) {
-        return const Err(ParsingFailure());
+        return const Err(EmptyResponseFailure());
       }
       return Ok(data);
     } on DioException catch (error) {
       return Err(
-        NetworkFailure(
+        NetworkRequestFailure(
           message: error.message ?? 'A network error occurred.',
           statusCode: error.response?.statusCode,
         ),
